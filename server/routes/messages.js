@@ -53,6 +53,7 @@ router.use('/staff', verifyToken, requireRole('admin', 'counsellor'));
 const staffScope = req => req.user.role === 'admin' ? {} : { assignedTo: req.user.userId };
 router.get('/staff', run(async (req, res) => {
   const query = { ...staffScope(req) };
+  if (req.query.callbacks === '1') query.requestType = 'callback';
   if (req.query.status && statuses.includes(req.query.status)) query.status = req.query.status;
   if (req.query.waiting === '1') { query.lastMessageFrom = 'student'; query.$and = [{ status: { $nin: ['closed', 'dropped', 'cancelled'] } }]; }
   if (req.query.followUp === '1') { query.followUpAt = { $lte: new Date() }; query.$and = [...(query.$and || []), { status: { $nin: ['closed', 'dropped', 'cancelled', 'counselled'] } }]; }
@@ -63,7 +64,7 @@ router.get('/staff', run(async (req, res) => {
   }
   const page = Math.max(0, Math.min(10000, parseInt(req.query.page, 10) || 0));
   const [leads, total, waiting, followUp, staff] = await Promise.all([
-    Lead.find(query).select('name email subject status priority assignedTo followUpAt lastMessageAt lastMessageFrom staffReadAt createdAt').populate('assignedTo', 'name').sort('-lastMessageAt -_id').skip(page * 25).limit(25).lean(),
+    Lead.find(query).select('name email subject requestType preferredContactTime status priority assignedTo followUpAt lastMessageAt lastMessageFrom staffReadAt createdAt').populate('assignedTo', 'name').sort('-lastMessageAt -_id').skip(page * 25).limit(25).lean(),
     Lead.countDocuments(query),
     Lead.countDocuments({ ...staffScope(req), lastMessageFrom: 'student', status: { $nin: ['closed', 'dropped', 'cancelled'] } }),
     Lead.countDocuments({ ...staffScope(req), followUpAt: { $lte: new Date() }, status: { $nin: ['closed', 'dropped', 'cancelled', 'counselled'] } }),

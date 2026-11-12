@@ -14,4 +14,8 @@ router.post('/help', (req, res) => {
   if (typeof req.body.question !== 'string' || !req.body.question.trim() || req.body.question.length > 500) return res.status(400).json({ success: false, error: 'Ask a question of up to 500 characters.' });
   res.json({ success: true, data: answer(req.body.question, req.body.language === 'hi' ? 'hi' : 'en') });
 });
+router.post('/saathi', (req, res) => {
+  if (typeof req.body.message !== 'string' || !req.body.message.trim() || req.body.message.length > 500) return res.status(400).json({ success: false, error: 'Ask a question of up to 500 characters.' });
+  res.json({ success: true, data: require('../services/saathi').respond(req.body.message, req.body.language === 'hi' ? 'hi' : 'en') });
+});
 module.exports = router;

@@ -98,6 +98,7 @@ const LeadSchema = new mongoose.Schema(
     partnerConsent: { type: Boolean, default: false },
     consentAt: { type: Date, default: null },
     preferredContactTime: { type: String, default: '' },
+    requestType: { type: String, enum: ['counselling', 'callback'], default: 'counselling', index: true },
     counselledAt: { type: Date, default: null },
   },
   {

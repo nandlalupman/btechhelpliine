@@ -324,3 +324,22 @@ test('reviewed college imports persist once, refresh owned facts and preserve ad
     await Import.deleteMany({ sourceId: { $in: snapshot.records.map(row => row.sourceId) } });
   }
 });
+
+test('Saathi callback requests persist contact consent and preferred time, and remain private in the team queue', async () => {
+  const payload = enquiry({ requestType: 'callback', preferredContactTime: 'Evening, 5–8 pm IST', message: 'Please discuss my college options.', source: 'untrusted-source' });
+  assert.equal((await request('/api/leads', 'POST', { ...payload, contactConsent: false })).status, 400);
+  assert.equal((await request('/api/leads', 'POST', { ...payload, requestType: 'unknown' })).status, 400);
+  const created = await request('/api/leads', 'POST', payload); assert.equal(created.status, 201);
+  const { leadId, accessKey } = created.body.data;
+  const row = await Lead.findById(leadId).select('+trackingTokenHash');
+  assert.equal(row.requestType, 'callback'); assert.equal(row.source, 'saathi_callback'); assert.equal(row.preferredContactTime, payload.preferredContactTime); assert.equal(row.contactConsent, true); assert.equal(row.partnerConsent, false); assert.notEqual(row.trackingTokenHash, accessKey);
+  assert.equal((await request('/api/messages/thread/' + leadId, 'POST', {})).status, 403);
+  const own = await request('/api/messages/thread/' + leadId, 'POST', { accessKey }); assert.equal(own.body.data.request.requestType, 'callback'); assert.equal(own.body.data.request.preferredContactTime, payload.preferredContactTime);
+  const queue = await request('/api/messages/staff?callbacks=1', 'GET', null, admin); assert.ok(queue.body.data.leads.some(item => item._id === leadId)); assert.ok(queue.body.data.leads.every(item => item.requestType === 'callback'));
+  assert.equal((await request('/api/messages/staff?callbacks=1', 'GET', null, student)).status, 403);
+  assert.ok(!(await request('/api/messages/staff?callbacks=1', 'GET', null, counsellor)).body.data.leads.some(item => item._id === leadId));
+  await request('/api/messages/staff/' + leadId, 'PATCH', { assignedTo: counsellor._id, status: 'contacted' }, admin);
+  const team = await request('/api/messages/staff/' + leadId, 'GET', null, counsellor); assert.equal(team.body.data.request.preferredContactTime, payload.preferredContactTime);
+  assert.equal((await request('/api/messages/staff/' + leadId + '/reply', 'POST', { text: 'We have received your callback request.', notify: false }, counsellor)).status, 201);
+  const reply = await request('/api/messages/thread/' + leadId, 'POST', { accessKey }); assert.ok(reply.body.data.messages.some(item => item.body === 'We have received your callback request.'));
+});
