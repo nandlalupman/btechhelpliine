@@ -10,6 +10,12 @@ const connectDB = async () => {
   // Concurrent serverless requests share one connection attempt. A resolved
   // connection is not cached forever: disconnected instances must reconnect.
   pendingConnection = mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/btechhelpline', {
+    // Vercel may run several function instances at once. Bound each instance's
+    // pool so a burst cannot multiply into hundreds of Atlas connections.
+    maxPoolSize: Number(process.env.MONGODB_MAX_POOL_SIZE) || 5,
+    minPoolSize: 0,
+    maxConnecting: 2,
+    maxIdleTimeMS: 30000,
     serverSelectionTimeoutMS: 10000
   }).catch(error => {
     console.error('Database Connection Error:', error.message);
