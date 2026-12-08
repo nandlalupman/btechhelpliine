@@ -231,7 +231,7 @@ test('student recovers an expired verification code, logs in, reads a team respo
 
 test('homepage experiences require student consent and admin selection, and edits or withdrawal remove publication', async () => {
   const endpoint = '/api/student-stories';
-  const payload = { displayName: 'Student <test>', message: 'Thank you for explaining the options. <script>window.bad=true</script>', consent: true };
+  const payload = { displayName: 'Student <test>', collegeName: 'Test Engineering College', branch: 'Computer Science', message: 'Thank you for explaining the options. <script>window.bad=true</script>', consent: true };
   assert.equal((await request(endpoint + '/mine')).status, 401);
   assert.equal((await request(endpoint + '/staff', 'GET', null, student)).status, 403);
   assert.equal((await request(endpoint + '/mine', 'PUT', { ...payload, consent: false }, student)).status, 400);
@@ -247,11 +247,12 @@ test('homepage experiences require student consent and admin selection, and edit
   const select = (revision, user = admin) => request(endpoint + '/staff/' + story._id, 'PATCH', { status: 'published', revision }, user);
   assert.equal((await select(story.revision, student)).status, 403);
   assert.equal((await select(story.revision)).status, 200);
-  assert.deepEqual((await request(endpoint)).body.data, [{ displayName: payload.displayName, message: payload.message }]);
+  assert.deepEqual((await request(endpoint)).body.data, [{ displayName: payload.displayName, collegeName: payload.collegeName, branch: payload.branch, message: payload.message }]);
   const home = await fetch(base + '/');
   assert.match(home.headers.get('cache-control'), /no-store/);
   const html = await home.text();
   assert.match(html, /Student &lt;test&gt;/);
+  assert.match(html, /Test Engineering College · Computer Science/);
   assert.match(html, /&lt;script&gt;window.bad=true&lt;\/script&gt;/);
   assert.ok(!html.includes('<script>window.bad=true</script>'));
   assert.ok(!html.includes('PRIVATE INTERNAL TEST NOTE'));

@@ -8,8 +8,8 @@ const valid = (req,res,next) => { const errors=validationResult(req); if(!errors
 router.get('/',run(async(req,res)=>res.json({success:true,data:await require('../services/studentStories').publishedStories()})));
 router.use(verifyToken);
 router.get('/mine',requireRole('student'),run(async(req,res)=>res.json({success:true,data:await Story.findOne({userId:req.user.userId})})));
-router.put('/mine',requireRole('student'),body('displayName').isString().trim().isLength({min:1,max:60}),body('message').isString().trim().isLength({min:20,max:700}),body('consent').custom(v=>v===true).withMessage('Agree to display your chosen name and message publicly before submitting.'),valid,run(async(req,res)=>{
-  const data=await Story.findOneAndUpdate({userId:req.user.userId},{$set:{displayName:req.body.displayName,message:req.body.message,consent:true,status:'pending',moderationNote:''},$inc:{revision:1}},{upsert:true,new:true,runValidators:true});
+router.put('/mine',requireRole('student'),body('displayName').isString().trim().isLength({min:1,max:60}),body('collegeName').isString().trim().isLength({min:2,max:120}),body('branch').isString().trim().isLength({min:2,max:100}),body('message').isString().trim().isLength({min:20,max:700}),body('consent').custom(v=>v===true).withMessage('Agree to display your chosen name, college, branch and message publicly before submitting.'),valid,run(async(req,res)=>{
+  const data=await Story.findOneAndUpdate({userId:req.user.userId},{$set:{displayName:req.body.displayName,collegeName:req.body.collegeName,branch:req.body.branch,message:req.body.message,consent:true,status:'pending',moderationNote:''},$inc:{revision:1}},{upsert:true,new:true,runValidators:true});
   res.json({success:true,data});
 }));
 router.delete('/mine',requireRole('student'),run(async(req,res)=>{await Story.deleteOne({userId:req.user.userId});res.json({success:true});}));
