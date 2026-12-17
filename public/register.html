@@ -598,7 +598,7 @@
         }
       }
     </style>
-  </head>
+  <style>.optional-profile{margin:18px 0;border:1px solid #cfdaea;border-radius:10px;padding:14px}.optional-profile summary{cursor:pointer;color:#235de8;font-size:14px;font-weight:650}.optional-profile[open] summary{margin-bottom:18px}</style></head>
   <body class="auth-body">
     <div class="auth-wrapper">
       
@@ -660,7 +660,7 @@
 
           <div class="form-title-area">
             <h1>Create Free Account</h1>
-            <p class="subtitle">Create your account for admission guidance and saved choices</p>
+            <p class="subtitle">Save your progress and read team replies.</p><p><a href="/#counselling">Only need guidance? Request free counselling without an account →</a></p>
           </div>
 
           <div class="form-msg" id="form-msg"></div>
@@ -668,19 +668,19 @@
           <form class="auth-form" id="register-form" novalidate>
             <label>
               Full Name
-              <input type="text" id="name" placeholder="Enter your full name" required />
+              <input type="text" id="name" autocomplete="name" placeholder="Enter your full name" required />
               <small class="field-error" id="error-name"></small>
             </label>
 
             <div class="form-row">
               <label>
                 Email Address
-                <input type="email" id="email" placeholder="student@example.com" required />
+                <input type="email" id="email" autocomplete="email" placeholder="student@example.com" required />
                 <small class="field-error" id="error-email"></small>
               </label>
               <label>
                 Mobile Number
-                <input type="tel" id="phone" placeholder="10-digit number" required />
+                <input type="tel" id="phone" autocomplete="tel" inputmode="numeric" maxlength="10" placeholder="10-digit number" required />
                 <small class="field-error" id="error-phone"></small>
               </label>
             </div>
@@ -688,17 +688,17 @@
             <div class="form-row">
               <label>
                 Password
-                <input type="password" id="password" placeholder="Min 8 chars, 1 uppercase, 1 number" required />
+                <input type="password" id="password" autocomplete="new-password" placeholder="Min 8 chars, 1 uppercase, 1 number" required />
                 <small class="field-error" id="error-password"></small>
               </label>
               <label>
                 Confirm Password
-                <input type="password" id="confirm-password" placeholder="Re-enter password" required />
+                <input type="password" id="confirm-password" autocomplete="new-password" placeholder="Re-enter password" required />
                 <small class="field-error" id="error-confirm-password"></small>
               </label>
             </div>
 
-            <div class="section-divider">Profile Details (Optional)</div>
+            <details class="optional-profile"><summary>College preferences (optional · add later)</summary>
             
             <div class="form-row">
               <label>
@@ -765,14 +765,14 @@
               </select>
             </label>
 
-            <button type="submit" id="btn-submit">Register Account</button>
+            </details><button type="submit" id="btn-submit">Create my account</button>
             <p class="privacy-disclaimer" style="margin-top: 14px; font-size: 0.76rem; color: #94a3b8; text-align: center; line-height: 1.4;">
               Your information may be shared with our trusted partners and service providers where necessary to provide services and improve your experience. Please refer to our <a href="privacy.html" target="_blank" style="color: var(--blue); text-decoration: underline;">Privacy Policy</a> for complete details.
             </p>
           </form>
 
           <div class="auth-footer">
-            Already have an account? <a href="login.html">Login here</a>
+            Already have an account? <a href="/login" id="return-login">Login here</a>
           </div>
         </div>
       </main>
@@ -781,6 +781,8 @@
 
     <p style="text-align:center;padding:12px"><a href="/verify-email/">Already registered? Verify your email or resend your code →</a></p><script src="/session.js"></script><script src="/config.js"></script>
     <script>
+      const returnNext = window.BtechSession.safeNext(new URLSearchParams(location.search).get('next'));
+      if (returnNext) document.getElementById('return-login').href = '/login?next=' + encodeURIComponent(returnNext);
       const form = document.getElementById('register-form');
       const submitBtn = document.getElementById('btn-submit');
       const formMsg = document.getElementById('form-msg');
@@ -1008,7 +1010,7 @@
                   `;
 
                   window.setTimeout(() => {
-                    window.location.href = 'dashboard.html';
+                    window.location.href = window.BtechSession.safeNext(new URLSearchParams(location.search).get('next')) || '/dashboard';
                   }, 2000);
                 } else {
                   showOtpError(otpData.error || 'Invalid OTP');

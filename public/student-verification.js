@@ -1,6 +1,7 @@
 (() => {
   const form = document.getElementById('student-verification-form');
   if (!form) return;
+  try { const saved = sessionStorage.getItem('verification-email'); if (saved) form.elements.email.value = saved; sessionStorage.removeItem('verification-email'); } catch {}
   const status = document.getElementById('verification-status');
   const resend = document.getElementById('resend-verification');
   let busy = false, cooldown = 0;
