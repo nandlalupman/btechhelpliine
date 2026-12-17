@@ -162,6 +162,8 @@
     const form = event.currentTarget; if (!form.reportValidity()) return;
     const status = $('.form-status'); const submit = form.querySelector('[type=submit]');
     const data = Object.fromEntries(new FormData(form));
+    data.branch = data.branch || 'Not Sure';
+    data.state = data.state?.trim() || 'To discuss';
     data.contactConsent = form.elements.contactConsent.checked;
     data.partnerConsent = form.elements.partnerConsent.checked;
     if (!data.jeeRank) delete data.jeeRank;
