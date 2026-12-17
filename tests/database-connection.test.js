@@ -35,10 +35,10 @@ test('static assets skip database startup while data requests still connect', as
     return { ensureApprovedColleges: async () => { syncs++; } };
   } };
   vm.runInNewContext(fs.readFileSync('api/index.js', 'utf8'), context);
-  for (const url of ['/brand.css', '/assets/logos/btechhelpline.jpg?v=2', '/assets/colleges/arya-college-logo.png']) await context.module.exports({ method: 'GET', url }, {});
+  for (const url of ['/brand.css', '/assets/logos/btechhelpline.jpg?v=2', '/assets/colleges/arya-college-logo.png', '/login', '/register', '/messages/']) await context.module.exports({ method: 'GET', url }, {});
   assert.equal(connections, 0);
   assert.equal(syncs, 0);
   await context.module.exports({ method: 'GET', url: '/api/discovery' }, {});
   assert.equal(connections, 1);
-  assert.equal(served, 4);
+  assert.equal(served, 7);
 });

@@ -12,7 +12,11 @@ const handle = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).cat
 const canonicalPaths = ['/choice-list', '/verify-email', '/colleges', '/compare', '/shortlist', '/planner', '/guides', '/tools', '/rank-explorer', '/applications', '/appointments', '/admission-help', '/staff', '/local-tools', '/messages', '/inbox', '/scholarships', '/states'];
 router.get(canonicalPaths, (req, res) => res.redirect(301, req.path + '/' + (req.originalUrl.includes('?') ? '?' + req.originalUrl.split('?')[1] : '')));
 router.get(['/index', '/index.html'], (req, res) => res.redirect(301, '/'));
-router.get('/', handle(async (req, res) => res.set('Cache-Control', 'no-store').send(views.renderHome((await getCatalogue()).colleges, await require('../services/studentStories').publishedStories().catch(() => [])))));
+router.get('/', handle(async (req, res) => {
+  const [catalogue, stories] = await Promise.all([getCatalogue(), require('../services/studentStories').publishedStories().catch(() => [])]);
+  const html = views.renderHome(catalogue.colleges, stories);
+  res.set('Cache-Control', 'no-store').send(catalogue.live ? html.replace('<body ', '<body data-catalogue-live="true" ') : html);
+}));
 router.get('/api/discovery', handle(async (req, res) => res.json({ success: true, ...(await getCatalogue()) })));
 router.get('/colleges/', handle(async (req, res) => res.send(views.directoryPage((await getCatalogue()).colleges, { query: req.query.q, state: req.query.state, type: req.query.type, limit: req.query.limit }))));
 router.get('/shortlist/', handle(async (req, res) => res.send(views.directoryPage((await getCatalogue()).colleges, { saved: true }))));

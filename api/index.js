@@ -6,8 +6,9 @@ module.exports = async (req, res) => {
   const pathname = req.url.split('?')[0];
   const staticAsset = ['GET', 'HEAD'].includes(req.method) && !pathname.startsWith('/api/') && /\.(?:css|js|png|jpe?g|webp|gif|svg|ico|woff2?|ttf)$/i.test(pathname);
   if (staticAsset) return app(req, res);
-  const databaseRoute = req.url.startsWith('/api/') && !['/api/discovery', '/api/tools/'].some(prefix => req.url.startsWith(prefix));
-  if (process.env.MONGODB_URI || databaseRoute) {
+  const databaseRoute = pathname.startsWith('/api/') && !pathname.startsWith('/api/tools/');
+  const cataloguePage = pathname === '/' || /^\/(?:colleges|compare|shortlist|choice-list)(?:\/|$)/.test(pathname) || ['/sitemap.xml', '/health'].includes(pathname);
+  if (databaseRoute || (process.env.MONGODB_URI && cataloguePage)) {
     try {
       await connectDB();
       await require('../server/services/collegeUpdates').ensureApprovedColleges().catch(error => console.error('College snapshot sync failed:', error.message));

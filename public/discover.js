@@ -184,7 +184,7 @@
   renderDirectory(); updateControls();
   // A static hosting fallback may precede the dynamic root route. Refresh its
   // featured cards from the public catalogue when live records are available.
-  if (path === '/') fetch('/api/discovery').then(r => r.ok ? r.json() : null).then(result => {
+  if (path === '/' && document.body.dataset.catalogueLive !== 'true') fetch('/api/discovery').then(r => r.ok ? r.json() : null).then(result => {
     if (!result?.live || !Array.isArray(result.colleges)) return;
     colleges = result.colleges;
     featuredSlugs = result.featuredSlugs || featuredSlugs;

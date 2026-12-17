@@ -97,7 +97,12 @@ app.use(morgan(':method :safe-path :status :response-time ms'));
 
 // Static files fallback (allows monolithic local serving for testing/debugging)
 app.use(require('./routes/site'));
-app.use(express.static(path.join(__dirname, '../public'), { index: false }));
+app.use(express.static(path.join(__dirname, '../public'), { index: false, setHeaders(res, file) {
+  if (/\.(?:css|js|png|jpe?g|webp|gif|svg|ico|woff2?|ttf)$/i.test(file)) {
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.setHeader('Vercel-CDN-Cache-Control', 'public, s-maxage=3600');
+  }
+} }));
 
 const requireDatabase = (req, res, next) => {
   res.set('Cache-Control', 'private, no-store');
