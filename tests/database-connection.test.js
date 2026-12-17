@@ -26,3 +26,19 @@ test('concurrent cold requests share one connection; failures and disconnects ca
   mongoose.connection.readyState = 1; attempts[2].resolve(mongoose);
   assert.equal(await reconnect, mongoose);
 });
+
+test('static assets skip database startup while data requests still connect', async () => {
+  let connections = 0, syncs = 0, served = 0;
+  const context = { module: { exports: {} }, process: { env: { MONGODB_URI: 'mongodb://example.invalid/test' } }, console, require: name => {
+    if (name.includes('server.js')) return () => { served++; };
+    if (name.includes('config/db')) return async () => { connections++; };
+    return { ensureApprovedColleges: async () => { syncs++; } };
+  } };
+  vm.runInNewContext(fs.readFileSync('api/index.js', 'utf8'), context);
+  for (const url of ['/brand.css', '/assets/logos/btechhelpline.jpg?v=2', '/assets/colleges/arya-college-logo.png']) await context.module.exports({ method: 'GET', url }, {});
+  assert.equal(connections, 0);
+  assert.equal(syncs, 0);
+  await context.module.exports({ method: 'GET', url: '/api/discovery' }, {});
+  assert.equal(connections, 1);
+  assert.equal(served, 4);
+});

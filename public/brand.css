@@ -16,7 +16,8 @@ body { background:var(--cream); }
 .header { border-top:3px solid var(--brand-blue); background:#ffffffed; }
 .navigation { gap:20px; }
 .navigation a[aria-current=page],.navigation a:hover { color:var(--brand-blue); }
-.brand-logo { object-fit:contain; }
+.brand-logo { object-fit:contain; width:180px; height:auto; }
+@media(max-width:600px){.brand-logo{width:145px}}
 .button { background:var(--brand-blue); border-color:var(--brand-blue); color:#fff; }
 .button:hover { background:#194bd0; border-color:#194bd0; }
 .button-quiet { background:#fff; border-color:#d6e0f2; color:var(--ink); }
@@ -144,3 +145,5 @@ body { background:var(--cream); }
   .nav-row { gap:16px; }
 }
 @media(max-width:760px){.navigation>a{font-size:14px}.navigation{gap:0}.state-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.resource-state-colleges .college-grid{grid-template-columns:1fr}}
+
+.college-image-logo{background:#fff}.college-image-logo img{object-fit:contain;padding:16px;box-sizing:border-box}.detail-institution-logo{object-fit:contain;background:white;padding:24px;box-sizing:border-box}.student-story-quote{font-size:44px;color:#235de8;line-height:1;margin-bottom:12px}

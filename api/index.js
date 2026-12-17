@@ -2,6 +2,10 @@ const app = require('../server/server.js');
 const connectDB = require('../server/config/db.js');
 
 module.exports = async (req, res) => {
+  // Static assets must not open an Atlas pool in each serverless instance.
+  const pathname = req.url.split('?')[0];
+  const staticAsset = ['GET', 'HEAD'].includes(req.method) && !pathname.startsWith('/api/') && /\.(?:css|js|png|jpe?g|webp|gif|svg|ico|woff2?|ttf)$/i.test(pathname);
+  if (staticAsset) return app(req, res);
   const databaseRoute = req.url.startsWith('/api/') && !['/api/discovery', '/api/tools/'].some(prefix => req.url.startsWith(prefix));
   if (process.env.MONGODB_URI || databaseRoute) {
     try {

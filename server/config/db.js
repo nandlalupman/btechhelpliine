@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
 let pendingConnection = null;
+const requestedPoolSize = Number(process.env.MONGODB_MAX_POOL_SIZE);
+const poolSize = Number.isInteger(requestedPoolSize) && requestedPoolSize >= 1 && requestedPoolSize <= 10 ? requestedPoolSize : 5;
 
 const connectDB = async () => {
   if (mongoose.connection.readyState === 1) return mongoose;
@@ -12,10 +14,11 @@ const connectDB = async () => {
   pendingConnection = mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/btechhelpline', {
     // Vercel may run several function instances at once. Bound each instance's
     // pool so a burst cannot multiply into hundreds of Atlas connections.
-    maxPoolSize: Number(process.env.MONGODB_MAX_POOL_SIZE) || 5,
+    maxPoolSize: poolSize,
     minPoolSize: 0,
     maxConnecting: 2,
     maxIdleTimeMS: 30000,
+    waitQueueTimeoutMS: 10000,
     serverSelectionTimeoutMS: 10000
   }).catch(error => {
     console.error('Database Connection Error:', error.message);

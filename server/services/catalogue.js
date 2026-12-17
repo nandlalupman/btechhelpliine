@@ -23,6 +23,7 @@ function publicCollege(raw) {
     slug, id: row._id ? String(row._id) : null, name: row.name, type, city: row.city, state: row.state,
     website: safeUrl(row.website), admissionMode: row.admissionMode || 'Confirm with institution',
     branches: row.branches || [], branchPreview: (row.branches || []).slice(0, 2), image: image ? `/assets/colleges/${image}.webp` : '',
+    institutionLogo: /^https?:\/\/(?:www\.)?aryacollege\.in(?:\/|$)/i.test(safeUrl(row.website)) ? '/assets/colleges/arya-college-logo.png' : '',
     evidence, feeSummary: feeSummary(evidence),
     directorySource: row.directorySource && safeUrl(row.directorySource.sourceUrl) ? {
       sourceId: row.directorySource.sourceId, sourceUrl: safeUrl(row.directorySource.sourceUrl),
